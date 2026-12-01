@@ -1,0 +1,178 @@
+---
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A personal reading list for books to read, books in progress, and finished books."
+    />
+    <meta name="theme-color" content="#f4f1e9" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>My Reading List</title>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <div class="heading-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 6.5h7a4 4 0 0 1 4 4v15a4 4 0 0 0-4-4H5v-15Z" />
+            <path d="M27 6.5h-7a4 4 0 0 0-4 4v15a4 4 0 0 1 4-4h7v-15Z" />
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Your personal shelf</p>
+          <h1>My reading list</h1>
+          <p class="intro">
+            Keep track of the books you want to read, are reading, and have finished.
+          </p>
+        </div>
+      </header>
+
+      <noscript>
+        <p class="notice">Enable JavaScript to manage your reading list.</p>
+      </noscript>
+      <p id="storage-notice" class="notice" role="status" hidden>
+        Browser storage is unavailable. Changes will be kept only until you reload this page.
+      </p>
+      <p id="recovery-notice" class="notice" role="status" hidden>
+        The saved list could not be read, so an empty list has been opened.
+      </p>
+
+      <div class="app-layout">
+        <section class="editor-card" aria-labelledby="form-heading">
+          <p class="section-kicker">Book details</p>
+          <h2 id="form-heading">Add a book</h2>
+          <form id="book-form">
+            <div class="field">
+              <label for="book-title">Title</label>
+              <input
+                id="book-title"
+                name="title"
+                type="text"
+                maxlength="160"
+                autocomplete="off"
+                placeholder="e.g. The Silent Observatory"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="book-author">Author</label>
+              <input
+                id="book-author"
+                name="author"
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="e.g. Alex Morgan"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="book-status">Reading status</label>
+              <select id="book-status" name="status">
+                <option value="to-read">To read</option>
+                <option value="reading">Reading</option>
+                <option value="finished">Finished</option>
+              </select>
+            </div>
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="submit-book" class="button button-primary" type="submit">
+                Add book
+              </button>
+              <button id="cancel-edit" class="button button-secondary" type="button" hidden>
+                Cancel
+              </button>
+            </div>
+          </form>
+          <p class="privacy-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.5 16 5v4.5c0 3.8-2.5 6.5-6 8-3.5-1.5-6-4.2-6-8V5l6-2.5Z" />
+              <path d="m7.5 10 1.7 1.7 3.5-3.5" />
+            </svg>
+            Saved only in this browser.
+          </p>
+        </section>
+
+        <section class="shelf" aria-labelledby="shelf-heading">
+          <div class="shelf-header">
+            <div>
+              <p class="section-kicker">Your collection</p>
+              <h2 id="shelf-heading">On the shelf</h2>
+            </div>
+            <p id="book-count" class="book-count">0 books</p>
+          </div>
+
+          <div class="progress-summary" aria-label="Reading progress">
+            <div>
+              <span class="summary-dot dot-to-read" aria-hidden="true"></span>
+              <strong id="to-read-count">0</strong>
+              <span>to read</span>
+            </div>
+            <div>
+              <span class="summary-dot dot-reading" aria-hidden="true"></span>
+              <strong id="reading-count">0</strong>
+              <span>reading</span>
+            </div>
+            <div>
+              <span class="summary-dot dot-finished" aria-hidden="true"></span>
+              <strong id="finished-count">0</strong>
+              <span>finished</span>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M10 9h10a6 6 0 0 1 6 6v24a6 6 0 0 0-6-6H10V9Z" />
+                <path d="M38 9H28a4 4 0 0 0-2 .8V39a6 6 0 0 1 6-6h6V9Z" />
+              </svg>
+            </div>
+            <h3>Your shelf is empty</h3>
+            <p>Add your first book using the form, and it will appear here.</p>
+          </div>
+
+          <ul id="book-list" class="book-list"></ul>
+        </section>
+      </div>
+
+      <p id="announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+    </main>
+
+    <template id="book-template">
+      <li class="book-item">
+        <div class="book-accent" aria-hidden="true"></div>
+        <div class="book-details">
+          <span class="status-badge" data-field="status-badge"></span>
+          <h3 data-field="title"></h3>
+          <p class="book-author">by <span data-field="author"></span></p>
+        </div>
+        <div class="book-controls">
+          <label class="status-control">
+            <span>Status</span>
+            <select data-field="status">
+              <option value="to-read">To read</option>
+              <option value="reading">Reading</option>
+              <option value="finished">Finished</option>
+            </select>
+          </label>
+          <div class="book-actions">
+            <button class="text-button" data-action="edit" type="button">Edit</button>
+            <button class="text-button remove-button" data-action="remove" type="button">
+              Remove
+            </button>
+          </div>
+        </div>
+      </li>
+    </template>
+
+    <script>
+      import '../scripts/app.js';
+    </script>
+  </body>
+</html>
